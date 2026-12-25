@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Identificador e Classificador de Variantes de Hemaglutinina H1N1</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans text-sm">
+
+  <header class="bg-white border-b border-slate-200">
+    <div class="max-w-5xl mx-auto px-5 h-12 flex items-center justify-between gap-4">
+      <span class="font-semibold text-slate-900 tracking-tight truncate">
+        Identificador e Classificador de Variantes de Hemaglutinina H1N1
+      </span>
+      <nav class="flex gap-1 text-xs shrink-0">
+        <button onclick="openTab('analise')" data-tab="analise" class="tab-btn px-3 py-1.5 rounded bg-slate-900 text-white font-medium">Análise</button>
+        <button onclick="openTab('benchmark')" data-tab="benchmark" class="tab-btn px-3 py-1.5 rounded text-slate-600 hover:bg-slate-100">Benchmark</button>
+        <button onclick="openTab('sobre')" data-tab="sobre" class="tab-btn px-3 py-1.5 rounded text-slate-600 hover:bg-slate-100">Sobre &amp; Citação</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-5 py-6">
+
+    <!-- ABA 1: ANÁLISE -->
+    <section id="tab-analise" class="tab-panel space-y-5">
+      <div class="bg-white border border-slate-200 rounded p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <label for="seqInput" class="text-xs font-medium text-slate-700">
+            Cole uma ou mais sequências <strong>FASTA completas</strong> (<code class="bg-slate-100 px-1 rounded">&gt;ID</code> + cadeia da HA1) ou motivos de 14 aa (<code class="bg-slate-100 px-1 rounded">ID,MOTIVO</code>)
+          </label>
+          <div class="flex flex-wrap items-center gap-3 text-xs">
+            <button type="button" onclick="carregarExemploFasta()" class="text-slate-600 hover:text-slate-900 underline">Exemplo FASTA completo</button>
+            <button type="button" onclick="carregarExemploMotivo()" class="text-slate-600 hover:text-slate-900 underline">Exemplo Motivo (14 aa)</button>
+            <button type="button" onclick="carregarControles()" class="text-slate-900 font-medium hover:text-slate-700 underline">Rodar Controles</button>
+            <label class="cursor-pointer text-slate-600 hover:text-slate-900 underline">
+              Carregar .fasta/.txt
+              <input id="fileInput" type="file" accept=".fasta,.fa,.txt,.csv" class="hidden" />
+            </label>
+            <span id="liveCounter" class="font-mono text-slate-500">0 entradas</span>
+          </div>
+        </div>
+
+        <textarea id="seqInput" rows="6" spellcheck="false"
+          placeholder=">Exemplo_HA1_Completa&#10;MKAILVVLLYTFATANADTLCIGYHANNSTDTVDTVLEKNVTVTHSVNLLEDKHNGKLCKLRGVAPLHLGKCNIAGWILGNPECESLSTASSWSYIVETSSSDNGTCYPGDFINYEELREQLSSVSSFERFEIFPKTSSWPNHDSNKGVTAACPHAGAKSFYKNLIWLVKKGNSYPKLSKSYINDKGKEVLVLWGIHHPSTSADQQSLYQNADAYVFVGTSRYSKKFKPEIAIRPKVRDQEGRMNYYWTLVEPGDKITFEATGNLVVPRYAFAMERNAGSGIIISDTPVHDCNTTCQTPKGAINTSLPFQNIHPITIGKCPKYVKSTKLRLATGLRNIPSIQSR"
+          class="w-full rounded border border-slate-300 p-2.5 font-mono text-xs text-slate-800 focus:outline-none focus:border-slate-700"></textarea>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="executarAnalise()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium px-4 py-1.5 rounded">
+            Executar
+          </button>
+          <button onclick="limparEntrada()" class="text-xs text-slate-500 hover:text-slate-800 px-2 py-1.5">
+            Limpar
+          </button>
+          <span id="errorBanner" class="text-xs text-red-600 ml-auto"></span>
+        </div>
+      </div>
+
+      <!-- Aviso de colinearidade (exibido automaticamente se consenso == perfil_1918) -->
+      <div id="colinearWarning" class="hidden bg-amber-50 border border-amber-200 text-amber-900 rounded px-4 py-2.5 text-xs">
+        <strong>Aviso metodológico:</strong> No <code>config.json</code> atual, <code>consenso_recente</code> e <code>perfil_1918</code> estão idênticos. Atualize o <code>perfil_1918</code> no notebook do Colab e reexporte o <code>models.zip</code> antes da avaliação final para evitar colinearidade entre <code>S_Escape</code> e <code>S_Vir1918</code>.
+      </div>
+
+      <!-- Filtros e Tabela -->
+      <div class="bg-white border border-slate-200 rounded">
+        <div class="px-4 py-2.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-semibold text-slate-700">Resultados</span>
+          <div class="flex items-center gap-2">
+            <input id="searchInput" type="text" placeholder="Filtrar ID ou motivo..."
+              class="border border-slate-300 rounded px-2 py-1 text-xs focus:outline-none focus:border-slate-700" />
+            <select id="riskFilter" class="border border-slate-300 rounded px-2 py-1 text-xs bg-white focus:outline-none">
+              <option value="Todos">Todos</option>
+              <option value="Alto">Alto</option>
+              <option value="Moderado">Moderado</option>
+              <option value="Baixo">Baixo</option>
+            </select>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+              <tr>
+                <th class="px-3 py-2 font-medium">ID</th>
+                <th class="px-3 py-2 font-medium">Origem</th>
+                <th class="px-3 py-2 font-medium">Motivo (14 aa)</th>
+                <th class="px-3 py-2 font-medium">ICV</th>
+                <th class="px-3 py-2 font-medium">Classe</th>
+                <th class="px-3 py-2 font-medium">S_RBM</th>
+                <th class="px-3 py-2 font-medium">S_Escape</th>
+                <th class="px-3 py-2 font-medium">S_Vir1918</th>
+                <th class="px-3 py-2 font-medium">Mutações (HA1)</th>
+              </tr>
+            </thead>
+            <tbody id="resultsTableBody" class="divide-y divide-slate-100 font-mono">
+              <tr><td colspan="9" class="px-3 py-6 text-center text-slate-400 font-sans">Nenhuma análise executada.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Gráficos -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-white border border-slate-200 rounded p-4">
+          <p class="text-xs font-medium text-slate-600 mb-2">ICV (0–100)</p>
+          <canvas id="icvChart" height="160"></canvas>
+        </div>
+        <div class="bg-white border border-slate-200 rounded p-4">
+          <p class="text-xs font-medium text-slate-600 mb-2">Componentes Normalizados (0–1)</p>
+          <canvas id="compChart" height="160"></canvas>
+        </div>
+      </div>
+
+      <!-- Ação de exportação no rodapé da análise -->
+      <div class="flex justify-end pt-1">
+        <button onclick="exportarCSV()" class="border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium px-4 py-2 rounded">
+          Exportar CSV
+        </button>
+      </div>
+    </section>
+
+    <!-- ABA 2: BENCHMARK -->
+    <section id="tab-benchmark" class="tab-panel hidden space-y-5">
+      <div class="bg-white border border-slate-200 rounded p-4">
+        <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
+          <h2 class="text-xs font-semibold text-slate-800">Desempenho dos modelos</h2>
+          <span class="text-[11px] text-slate-500">Treino ≤ 2014 · Teste ≥ 2015</span>
+        </div>
+        <canvas id="benchmarkChart" height="100"></canvas>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded overflow-x-auto">
+        <div class="px-4 py-2.5 border-b border-slate-200 flex flex-wrap items-baseline justify-between gap-2">
+          <h2 class="text-xs font-semibold text-slate-800">Métricas de avaliação</h2>
+          <span class="text-[11px] text-slate-500">Treino ≤ 2014 · Teste ≥ 2015</span>
+        </div>
+        <table class="w-full text-xs text-left border-collapse">
+          <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+            <tr>
+              <th class="px-3 py-2">Modelo</th>
+              <th class="px-3 py-2">Acurácia</th>
+              <th class="px-3 py-2">Precisão</th>
+              <th class="px-3 py-2">Sensibilidade</th>
+              <th class="px-3 py-2">F1-Score</th>
+              <th class="px-3 py-2">AUC-ROC</th>
+            </tr>
+          </thead>
+          <tbody id="benchmarkBody" class="divide-y divide-slate-100 font-mono"></tbody>
+        </table>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-white border border-slate-200 rounded overflow-x-auto">
+          <div class="px-4 py-2.5 border-b border-slate-200 flex flex-wrap items-baseline justify-between gap-2">
+            <h2 class="text-xs font-semibold text-slate-800">Teste de epistasia</h2>
+            <span class="text-[11px] text-slate-500">Negativos quiméricos</span>
+          </div>
+          <table class="w-full text-xs text-left border-collapse">
+            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+              <tr>
+                <th class="px-3 py-2">Modelo</th>
+                <th class="px-3 py-2">AUC-ROC</th>
+                <th class="px-3 py-2">PR-AUC</th>
+              </tr>
+            </thead>
+            <tbody id="quimeraBody" class="divide-y divide-slate-100 font-mono"></tbody>
+          </table>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded overflow-x-auto">
+          <div class="px-4 py-2.5 border-b border-slate-200 flex flex-wrap items-baseline justify-between gap-2">
+            <h2 class="text-xs font-semibold text-slate-800">Sensibilidade dos pesos</h2>
+            <span class="text-[11px] text-slate-500">vs. esquema padrão</span>
+          </div>
+          <table class="w-full text-xs text-left border-collapse">
+            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+              <tr>
+                <th class="px-3 py-2">Esquema</th>
+                <th class="px-3 py-2">Spearman ρ</th>
+                <th class="px-3 py-2">Top 10</th>
+              </tr>
+            </thead>
+            <tbody id="sensBody" class="divide-y divide-slate-100 font-mono"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded overflow-x-auto">
+        <div class="px-4 py-2.5 border-b border-slate-200">
+          <h2 class="text-xs font-semibold text-slate-800">Top 10 de referência</h2>
+        </div>
+        <table class="w-full text-xs text-left border-collapse">
+          <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+            <tr>
+              <th class="px-3 py-2">ID</th>
+              <th class="px-3 py-2">Motivo</th>
+              <th class="px-3 py-2">Ano</th>
+              <th class="px-3 py-2">Freq</th>
+              <th class="px-3 py-2">ICV</th>
+            </tr>
+          </thead>
+          <tbody id="top10Body" class="divide-y divide-slate-100 font-mono"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ABA 3: SOBRE & CITAÇÃO -->
+    <section id="tab-sobre" class="tab-panel hidden space-y-4">
+      <div class="bg-white border border-slate-200 rounded p-5 space-y-3 text-xs text-slate-700 leading-relaxed">
+        <h2 class="text-sm font-semibold text-slate-900">Metodologia, Reprodutibilidade e Limitações</h2>
+        <p><strong>Posições HA1 analisadas (1-based):</strong> <span id="posList" class="font-mono">147, 154, 156, 158, 159, 177, 178, 179, 186, 188, 190, 191, 200, 233</span>.</p>
+        <p><strong>Cálculo do índice de priorização antigênica (ICV):</strong> <code id="icvFormula">ICV = 100 × (0.20 × S_RBM + 0.45 × S_Escape + 0.35 × S_Vir1918)</code>, onde <code>S_RBM</code> é a plausibilidade via BernoulliRBM (normalizada pelos percentis 5º–95º para evitar saturação por outliers), <code>S_Escape</code> é a divergência ao consenso recente (<span id="consensoMeta">janela 2017–2022</span>) e <code>S_Vir1918</code> é a similaridade ao perfil histórico de 1918. Limiares empíricos: <span id="limiaresMeta">Baixo &lt; 58.17 · Moderado &lt; 62.05 · Alto ≥ 62.05</span>.</p>
+        <p><strong>Alinhamento e integridade:</strong> sequências completas não alinhadas passam por alinhamento global com banda (Needleman–Wunsch) contra a referência <code id="refIdLabel">UPY86064</code> antes da extração das 14 posições, evitando deslocamento por inserções/deleções. Os modelos são validados na inicialização por SHA-256 (<code>checksums.sha256.json</code>) e divididos temporalmente sem vazamento por motivos duplicados: treino até 2014 (calibração em motivos inéditos de 2012–2014) e teste a partir de 2015.</p>
+        <p><strong>Escopo e limitações:</strong> o ICV é uma métrica exploratória de <em>priorização antigênica in silico</em> sobre 14 sítios da HA1 — <strong>não mede virulência <em>in vivo</em></strong> (que depende também de PB2, NS1, NA, glicosilação, afinidade a receptores e imunidade do hospedeiro). Não substitui ensaios experimentais de inibição de hemaglutinação (HI) ou neutralização. Para validação final em feiras internacionais, recomenda-se expandir a base com cepas 2018–2025 e cruzar com trocas históricas de cepas vacinais da OMS / dados públicos de HI.</p>
+      </div>
+      <div class="bg-white border border-slate-200 rounded p-5 space-y-2 text-xs text-slate-700">
+        <h2 class="text-sm font-semibold text-slate-900">Referências e Citação</h2>
+        <ul class="list-disc list-inside space-y-1 text-slate-600">
+          <li>Hinton, G. E. (2002). <em>Neural Computation</em>, 14(8), 1771-1800.</li>
+          <li>Tubiana, J.; Cocco, S.; Monasson, R. (2019). <em>eLife</em>, 8, e39397.</li>
+          <li>Muntoni, A. et al. (2021). <em>BMC Bioinformatics</em>, 22, 428.</li>
+          <li>Brcko, I. C. et al. (2024). <em>Virus Evolution</em>, 11(1), veae054.</li>
+        </ul>
+        <pre class="bg-slate-50 border border-slate-200 p-3 rounded text-[11px] overflow-x-auto mt-2">Mafficioni, G. C.; Braz, H. L. B.; Jorge, R. J. B. (2027).
+Identificador e Classificador de Variantes de Hemaglutinina H1N1. Regional ISB 2027.</pre>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

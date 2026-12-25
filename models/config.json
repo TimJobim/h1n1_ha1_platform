@@ -1,0 +1,229 @@
+{
+  "posicoes_alvo": [
+    147,
+    154,
+    156,
+    158,
+    159,
+    177,
+    178,
+    179,
+    186,
+    188,
+    190,
+    191,
+    200,
+    233
+  ],
+  "referencia_id": "UPY86064",
+  "referencia_desc": "UPY86064 A/swine/Kansas/A02711700/2022 2022/02/24 HA",
+  "referencia_seq": "MKTIIALSHILCLVFAQKLHGNDNNMATLCLGHHAVPNGTIVKTITNDQVEVTNATELVQSSSKGEICNSPHQILDGENCTLIDALLGDPQCDGFQNNKWDLFVERSKAHSNCYPYDVPDYASLRSLIASSGTLEFTNESFNWTGVTQDGTSSSCKRRSNNSFFSRLNWLTHLNSKYPALEVTMPNNEQFDKLYIWGVHHPATDKDQIYLYAQAEGKIIVSTKRSQQAVIPNIGSRPRIRDIPSRISIYWTIVRPGDILLINSTGNLIAPRGYFKIRSGKSSIMRSDAPIGKCNSACITPNGSIPNDKPFQNVNRITYGACPRYVKQNTLKLATGMRNVPEKQTRGIFGAIAGFIENGWEGMVDGWYGFRHQNSEGRGQAADLKSTQAAIDQINGKLNRLIGKTNEKFHQIEKEFSEVEGRIQDLEKYVEDTKIDLWSYNAELLVALENQHTIDLTDSEMSKLFEKTKKQLRENAEDMGNGCFKIYHKCDNACIGSIRNGTYDHDVYRDEALSNRFQIKGVELKSEYKDWILWISFAISCFLLCVALLGFIMWACQKGNIKCNICI",
+  "consenso_recente": "DAPAGYPKNKKEHI",
+  "consenso_janela": "2017-2022",
+  "consenso_n_seqs": 427,
+  "perfil_1918": "EASAGYPKNKKEHI",
+  "pesos": {
+    "w_rbm": 0.2,
+    "w_esc": 0.45,
+    "w_vir": 0.35
+  },
+  "normalizacao": {
+    "metodo": "percentil_5_95_rbm_escala_0_1",
+    "rbm_p05": -4.6426,
+    "rbm_p95": -0.0338
+  },
+  "benchmark_temporal": [
+    {
+      "Modelo": "PSSM",
+      "Acuracia": 0.9375,
+      "Precisao": 0.9804,
+      "Sensibilidade": 0.8929,
+      "F1_Score": 0.9346,
+      "AUC_ROC": 0.9037,
+      "PR_AUC": 0.948,
+      "Threshold_Val": -24.1858,
+      "N_Teste_Pos": 56,
+      "Taxa_Pred_Pos": 0.4554
+    },
+    {
+      "Modelo": "BernoulliRBM",
+      "Acuracia": 0.8125,
+      "Precisao": 0.8571,
+      "Sensibilidade": 0.75,
+      "F1_Score": 0.8,
+      "AUC_ROC": 0.7784,
+      "PR_AUC": 0.768,
+      "Threshold_Val": -0.1522,
+      "N_Teste_Pos": 56,
+      "Taxa_Pred_Pos": 0.4375
+    },
+    {
+      "Modelo": "Autoencoder",
+      "Acuracia": 0.9196,
+      "Precisao": 0.9608,
+      "Sensibilidade": 0.875,
+      "F1_Score": 0.9159,
+      "AUC_ROC": 0.9031,
+      "PR_AUC": 0.9471,
+      "Threshold_Val": -0.0076,
+      "N_Teste_Pos": 56,
+      "Taxa_Pred_Pos": 0.4554
+    }
+  ],
+  "benchmark_quimera": [
+    {
+      "Modelo": "PSSM",
+      "AUC_ROC": 0.6912,
+      "PR_AUC": 0.6689,
+      "N_Pos": 56,
+      "N_Neg_Quimera": 55
+    },
+    {
+      "Modelo": "BernoulliRBM",
+      "AUC_ROC": 0.5591,
+      "PR_AUC": 0.5726,
+      "N_Pos": 56,
+      "N_Neg_Quimera": 55
+    },
+    {
+      "Modelo": "Autoencoder",
+      "AUC_ROC": 0.7581,
+      "PR_AUC": 0.8009,
+      "N_Pos": 56,
+      "N_Neg_Quimera": 55
+    }
+  ],
+  "analise_sensibilidade": [
+    {
+      "Esquema": "Padrão (0.20 / 0.45 / 0.35)",
+      "Spearman_rho": 1.0,
+      "Top10_Overlap": 10
+    },
+    {
+      "Esquema": "Equilibrado (0.33 / 0.34 / 0.33)",
+      "Spearman_rho": 0.924,
+      "Top10_Overlap": 4
+    },
+    {
+      "Esquema": "Foco RBM (0.40 / 0.35 / 0.25)",
+      "Spearman_rho": 0.9739,
+      "Top10_Overlap": 8
+    },
+    {
+      "Esquema": "Foco Escape (0.20 / 0.60 / 0.20)",
+      "Spearman_rho": 0.9159,
+      "Top10_Overlap": 1
+    },
+    {
+      "Esquema": "Foco Divergência+1918 (0.10 / 0.50 / 0.40)",
+      "Spearman_rho": 0.9721,
+      "Top10_Overlap": 10
+    }
+  ],
+  "top10_referencia": [
+    {
+      "Motivo": "ESSSGYPRNKKEHV",
+      "Exemplo_ID": "AKC43959",
+      "Ano_Mais_Recente": 2010.0,
+      "Frequencia": 1,
+      "S_RBM_norm": 0.98,
+      "S_Escape_norm": 0.4286,
+      "S_Vir1918_norm": 0.7143,
+      "ICV_Virulencia_0_100": 63.89
+    },
+    {
+      "Motivo": "ESSSGYPKNRKEHI",
+      "Exemplo_ID": "CAC86609",
+      "Ano_Mais_Recente": 2007.0,
+      "Frequencia": 3,
+      "S_RBM_norm": 0.9812,
+      "S_Escape_norm": 0.3571,
+      "S_Vir1918_norm": 0.7857,
+      "ICV_Virulencia_0_100": 63.2
+    },
+    {
+      "Motivo": "ESSSGYPKNKKDHI",
+      "Exemplo_ID": "AGL04349",
+      "Ano_Mais_Recente": 2004.0,
+      "Frequencia": 1,
+      "S_RBM_norm": 0.9791,
+      "S_Escape_norm": 0.3571,
+      "S_Vir1918_norm": 0.7857,
+      "ICV_Virulencia_0_100": 63.15
+    },
+    {
+      "Motivo": "ESSSGYPKNKKEHV",
+      "Exemplo_ID": "AGL04311",
+      "Ano_Mais_Recente": 2005.0,
+      "Frequencia": 1,
+      "S_RBM_norm": 0.9768,
+      "S_Escape_norm": 0.3571,
+      "S_Vir1918_norm": 0.7857,
+      "ICV_Virulencia_0_100": 63.11
+    },
+    {
+      "Motivo": "EASNGYPKNKKEHL",
+      "Exemplo_ID": "AHN01368",
+      "Ano_Mais_Recente": 1976.0,
+      "Frequencia": 1,
+      "S_RBM_norm": 0.9931,
+      "S_Escape_norm": 0.2857,
+      "S_Vir1918_norm": 0.8571,
+      "ICV_Virulencia_0_100": 62.72
+    },
+    {
+      "Motivo": "EASAGYPNNKNEHI",
+      "Exemplo_ID": "AEA29582",
+      "Ano_Mais_Recente": 2009.0,
+      "Frequencia": 2,
+      "S_RBM_norm": 0.9926,
+      "S_Escape_norm": 0.2857,
+      "S_Vir1918_norm": 0.8571,
+      "ICV_Virulencia_0_100": 62.71
+    },
+    {
+      "Motivo": "EASSGYPTNKKEHI",
+      "Exemplo_ID": "AAA16880",
+      "Ano_Mais_Recente": 1996.0,
+      "Frequencia": 2,
+      "S_RBM_norm": 0.9918,
+      "S_Escape_norm": 0.2857,
+      "S_Vir1918_norm": 0.8571,
+      "ICV_Virulencia_0_100": 62.69
+    },
+    {
+      "Motivo": "EASFGYPKNKREHI",
+      "Exemplo_ID": "ADX31858",
+      "Ano_Mais_Recente": 2010.0,
+      "Frequencia": 1,
+      "S_RBM_norm": 0.9892,
+      "S_Escape_norm": 0.2857,
+      "S_Vir1918_norm": 0.8571,
+      "ICV_Virulencia_0_100": 62.64
+    },
+    {
+      "Motivo": "EASSGYPKNRKKHI",
+      "Exemplo_ID": "AIL24892",
+      "Ano_Mais_Recente": 2014.0,
+      "Frequencia": 3,
+      "S_RBM_norm": 0.952,
+      "S_Escape_norm": 0.3571,
+      "S_Vir1918_norm": 0.7857,
+      "ICV_Virulencia_0_100": 62.61
+    },
+    {
+      "Motivo": "EASSGYPKNRKEHV",
+      "Exemplo_ID": "CAD57621",
+      "Ano_Mais_Recente": 2012.0,
+      "Frequencia": 3,
+      "S_RBM_norm": 0.9511,
+      "S_Escape_norm": 0.3571,
+      "S_Vir1918_norm": 0.7857,
+      "ICV_Virulencia_0_100": 62.59
+    }
+  ],
+  "limiares_risco": {
+    "moderado_p50": 58.17,
+    "alto_p90": 62.05
+  }
+}
